@@ -1,0 +1,1799 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Media Pembelajaran – Chapter 5: Interaction Design Basics</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,400&family=DM+Serif+Display:ital@0;1&display=swap');
+
+  :root {
+    --blue-50: #E6F1FB; --blue-200: #85B7EB; --blue-600: #185FA5; --blue-800: #0C447C; --blue-900: #042C53;
+    --teal-50: #E1F5EE; --teal-200: #5DCAA5; --teal-600: #0F6E56; --teal-800: #085041;
+    --amber-50: #FAEEDA; --amber-200: #EF9F27; --amber-600: #854F0B; --amber-800: #633806;
+    --coral-50: #FAECE7; --coral-200: #F0997B; --coral-600: #993C1D; --coral-800: #712B13;
+    --purple-50: #EEEDFE; --purple-200: #AFA9EC; --purple-600: #534AB7; --purple-800: #3C3489;
+    --green-50: #EAF3DE; --green-200: #97C459; --green-600: #3B6D11; --green-800: #27500A;
+    --gray-50: #F1EFE8; --gray-100: #D3D1C7; --gray-200: #B4B2A9; --gray-400: #888780; --gray-800: #444441;
+    --bg: #FAFAF8; --card: #FFFFFF; --text: #2C2C2A; --muted: #5F5E5A; --border: rgba(0,0,0,0.10);
+    --radius: 14px; --radius-sm: 8px; --shadow: 0 2px 16px rgba(0,0,0,0.07);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    min-height: 100vh;
+  }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, #042C53 0%, #185FA5 50%, #1D9E75 100%);
+    color: white;
+    padding: 56px 40px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 30px;
+    padding: 6px 18px;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(28px, 4vw, 46px);
+    font-weight: 400;
+    line-height: 1.2;
+    margin-bottom: 12px;
+  }
+  .hero p {
+    font-size: 16px;
+    opacity: 0.8;
+    max-width: 560px;
+    margin: 0 auto 24px;
+  }
+  .hero-meta {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    opacity: 0.7;
+  }
+  .hero-meta span { display: flex; align-items: center; gap: 6px; }
+
+  /* AUDIO PLAYER */
+  .audio-bar {
+    background: #0C447C;
+    color: white;
+    padding: 12px 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+  }
+  .audio-btn {
+    background: var(--teal-200);
+    color: #042C53;
+    border: none;
+    border-radius: 50%;
+    width: 38px; height: 38px;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: transform 0.15s, background 0.15s;
+  }
+  .audio-btn:hover { transform: scale(1.08); background: #7DDDBD; }
+  .audio-track-info { flex: 1; min-width: 0; }
+  .audio-track-title { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .audio-track-sub { font-size: 11px; opacity: 0.6; margin-top: 2px; }
+  .audio-progress-wrap { flex: 2; display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .audio-progress {
+    flex: 1; height: 4px; background: rgba(255,255,255,0.2); border-radius: 2px; cursor: pointer; position: relative;
+  }
+  .audio-progress-fill { height: 100%; background: var(--teal-200); border-radius: 2px; width: 0%; transition: width 0.3s linear; }
+  .audio-time { font-size: 11px; opacity: 0.6; white-space: nowrap; }
+  .audio-speed {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  @keyframes equalizer {
+    0%, 100% { height: 6px; }
+    50% { height: 18px; }
+  }
+  .eq-bars { display: flex; align-items: flex-end; gap: 2px; height: 20px; }
+  .eq-bar {
+    width: 3px; background: var(--teal-200); border-radius: 2px; height: 6px;
+  }
+  .eq-bar.active:nth-child(1) { animation: equalizer 0.5s ease-in-out infinite; }
+  .eq-bar.active:nth-child(2) { animation: equalizer 0.5s ease-in-out infinite 0.1s; }
+  .eq-bar.active:nth-child(3) { animation: equalizer 0.5s ease-in-out infinite 0.2s; }
+  .eq-bar.active:nth-child(4) { animation: equalizer 0.5s ease-in-out infinite 0.05s; }
+
+  /* NAV TABS */
+  .nav-tabs {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    overflow-x: auto;
+    padding: 0 24px;
+    gap: 0;
+    scrollbar-width: none;
+  }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+  .nav-tab {
+    padding: 16px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .nav-tab:hover { color: var(--blue-600); }
+  .nav-tab.active { color: var(--blue-600); border-bottom-color: var(--blue-600); }
+
+  /* MAIN LAYOUT */
+  .main { max-width: 960px; margin: 0 auto; padding: 32px 24px; }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* CARDS */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+  }
+  .card-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--blue-900);
+    margin-bottom: 8px;
+  }
+  .card-sub { font-size: 14px; color: var(--muted); margin-bottom: 20px; }
+
+  /* CONCEPT GRID */
+  .concept-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+  .concept-card {
+    border-radius: var(--radius-sm);
+    padding: 20px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .concept-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+  .concept-card .icon { font-size: 28px; margin-bottom: 12px; }
+  .concept-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .concept-card p { font-size: 13px; line-height: 1.5; opacity: 0.85; }
+
+  .c-blue-light { background: var(--blue-50); color: var(--blue-800); }
+  .c-teal-light { background: var(--teal-50); color: var(--teal-800); }
+  .c-amber-light { background: var(--amber-50); color: var(--amber-600); }
+  .c-coral-light { background: var(--coral-50); color: var(--coral-600); }
+  .c-purple-light { background: var(--purple-50); color: var(--purple-800); }
+  .c-green-light { background: var(--green-50); color: var(--green-600); }
+
+  /* STEPPER / VIDEO MODULE */
+  .stepper { position: relative; }
+  .step-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .step-dots { display: flex; gap: 8px; }
+  .step-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--gray-100);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .step-dot.active { background: var(--blue-600); transform: scale(1.3); }
+  .step-dot.done { background: var(--teal-200); }
+  .step-nav { display: flex; gap: 10px; }
+  .step-btn {
+    background: var(--blue-50);
+    color: var(--blue-800);
+    border: 1px solid var(--blue-200);
+    border-radius: 8px;
+    padding: 8px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .step-btn:hover { background: var(--blue-200); }
+  .step-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .step-content { min-height: 360px; }
+  .step-panel { display: none; animation: fadeSlideIn 0.4s ease; }
+  .step-panel.active { display: block; }
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  /* DESIGN PROCESS ANIMATION */
+  .process-viz {
+    background: linear-gradient(135deg, var(--blue-50), var(--teal-50));
+    border-radius: var(--radius-sm);
+    padding: 24px;
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .process-stages {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .process-stage {
+    flex: 1;
+    min-width: 90px;
+    text-align: center;
+    position: relative;
+  }
+  .process-stage-circle {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    background: white;
+    border: 2px solid var(--blue-200);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 10px;
+    font-size: 20px;
+    transition: all 0.4s;
+    cursor: pointer;
+  }
+  .process-stage-circle.highlighted {
+    background: var(--blue-600);
+    border-color: var(--blue-600);
+    color: white;
+    transform: scale(1.15);
+    box-shadow: 0 4px 16px rgba(24,95,165,0.4);
+  }
+  .process-stage-label { font-size: 12px; font-weight: 600; color: var(--blue-800); }
+  .process-arrow {
+    font-size: 18px;
+    color: var(--blue-200);
+    flex-shrink: 0;
+    padding-top: 12px;
+  }
+  .process-desc {
+    background: white;
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    margin-top: 16px;
+    border-left: 4px solid var(--blue-600);
+    font-size: 14px;
+    min-height: 60px;
+    transition: all 0.3s;
+  }
+
+  /* NAVIGATION DESIGN INTERACTIVE */
+  .nav-demo {
+    background: #F8F9FA;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    font-size: 13px;
+  }
+  .nav-demo-bar {
+    background: var(--blue-800);
+    color: white;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .nav-demo-content {
+    padding: 20px;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .nav-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .nav-breadcrumb span { color: var(--blue-600); cursor: pointer; }
+  .nav-links { display: flex; flex-direction: column; gap: 8px; }
+  .nav-link-item {
+    padding: 12px 16px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: all 0.15s;
+  }
+  .nav-link-item:hover { border-color: var(--blue-200); background: var(--blue-50); }
+  .nav-link-item .arrow-r { color: var(--muted); }
+
+  /* SCREEN DESIGN DEMO */
+  .screen-demo {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: white;
+  }
+  .screen-demo-title-bar {
+    background: var(--gray-50);
+    padding: 10px 16px;
+    font-size: 12px;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .dot-r { width: 10px; height: 10px; border-radius: 50%; background: #FF5F57; }
+  .dot-y { width: 10px; height: 10px; border-radius: 50%; background: #FEBC2E; }
+  .dot-g { width: 10px; height: 10px; border-radius: 50%; background: #28C840; }
+  .form-group { margin-bottom: 14px; }
+  .form-label { font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 5px; display: block; text-transform: uppercase; letter-spacing: 0.05em; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-input-demo {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 9px 12px;
+    font-size: 13px;
+    font-family: inherit;
+    width: 100%;
+    color: var(--text);
+    transition: border-color 0.15s;
+  }
+  .form-input-demo:focus { outline: none; border-color: var(--blue-600); }
+  .form-section { padding: 20px; }
+  .form-divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+  .form-section-title { font-size: 14px; font-weight: 700; margin-bottom: 14px; color: var(--blue-900); }
+  .submit-btn {
+    background: var(--blue-600);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 28px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.15s;
+    margin-top: 8px;
+  }
+  .submit-btn:hover { background: var(--blue-800); }
+
+  /* PERSONA CARD */
+  .persona-card {
+    background: linear-gradient(135deg, var(--teal-50), var(--blue-50));
+    border-radius: var(--radius);
+    padding: 24px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  .persona-avatar {
+    width: 72px; height: 72px;
+    background: var(--blue-600);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: white;
+    font-size: 28px;
+    font-family: 'DM Serif Display', serif;
+    flex-shrink: 0;
+  }
+  .persona-name { font-size: 19px; font-weight: 700; color: var(--blue-900); }
+  .persona-role { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+  .persona-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .persona-tag {
+    background: white;
+    border: 1px solid var(--blue-200);
+    color: var(--blue-800);
+    border-radius: 20px;
+    padding: 3px 12px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .persona-bio { font-size: 14px; color: var(--text); line-height: 1.6; }
+
+  /* SCENARIO PANEL */
+  .scenario-box {
+    background: linear-gradient(135deg, #FAFAF8, #F0F4FF);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 24px;
+    position: relative;
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--text);
+  }
+  .scenario-box::before {
+    content: '"';
+    font-family: 'DM Serif Display', serif;
+    font-size: 80px;
+    color: var(--blue-200);
+    position: absolute;
+    top: -10px;
+    left: 16px;
+    line-height: 1;
+  }
+  .scenario-text { padding-top: 20px; }
+  .scenario-highlight {
+    background: var(--amber-50);
+    border-left: 3px solid var(--amber-200);
+    padding: 10px 14px;
+    margin: 12px 0;
+    border-radius: 0 6px 6px 0;
+    font-size: 13px;
+    color: var(--amber-800);
+  }
+
+  /* QUIZ */
+  .quiz-container { max-width: 600px; }
+  .quiz-q { font-size: 17px; font-weight: 600; margin-bottom: 20px; color: var(--blue-900); line-height: 1.45; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-option {
+    background: white;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 18px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .quiz-option:hover:not(.answered) { border-color: var(--blue-200); background: var(--blue-50); }
+  .quiz-option.correct { background: var(--green-50); border-color: var(--green-200); color: var(--green-600); }
+  .quiz-option.wrong { background: var(--coral-50); border-color: var(--coral-200); color: var(--coral-600); }
+  .quiz-option-letter {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--gray-50);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .quiz-feedback { margin-top: 16px; padding: 16px; border-radius: var(--radius-sm); font-size: 14px; display: none; }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.correct { background: var(--green-50); color: var(--green-800); border: 1px solid var(--green-200); }
+  .quiz-feedback.wrong { background: var(--coral-50); color: var(--coral-800); border: 1px solid var(--coral-200); }
+  .quiz-nav-row { display: flex; align-items: center; justify-content: space-between; margin-top: 20px; }
+  .quiz-counter { font-size: 13px; color: var(--muted); }
+  .quiz-score-badge {
+    background: var(--teal-50);
+    color: var(--teal-800);
+    border: 1px solid var(--teal-200);
+    border-radius: 20px;
+    padding: 4px 16px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* GLOSSARY */
+  .glossary-grid { display: grid; gap: 12px; }
+  .glossary-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .glossary-item:hover { border-color: var(--blue-200); }
+  .glossary-term { font-weight: 700; font-size: 15px; color: var(--blue-800); margin-bottom: 4px; }
+  .glossary-def { font-size: 13px; color: var(--muted); display: none; }
+  .glossary-item.open .glossary-def { display: block; margin-top: 8px; color: var(--text); }
+  .glossary-item.open { border-color: var(--blue-200); background: var(--blue-50); }
+
+  /* ITERATION VISUALIZER */
+  @keyframes hillClimb {
+    0% { cx: 60; cy: 200; }
+    25% { cx: 120; cy: 160; }
+    50% { cx: 180; cy: 130; }
+    75% { cx: 200; cy: 120; }
+    100% { cx: 200; cy: 120; }
+  }
+  .iter-svg { width: 100%; max-width: 480px; display: block; margin: 0 auto 20px; }
+  .iter-ball { animation: hillClimb 3s ease-out infinite alternate; }
+
+  /* PROGRESS BAR */
+  .learning-progress {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .progress-label { font-size: 13px; color: var(--muted); min-width: 80px; }
+  .progress-bar-wrap { flex: 1; min-width: 120px; }
+  .progress-bar { height: 8px; background: var(--gray-100); border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--blue-600), var(--teal-200)); border-radius: 4px; transition: width 0.5s ease; }
+  .progress-pct { font-size: 13px; font-weight: 700; color: var(--blue-600); }
+
+  /* VIDEO PLAYER SIMULATION */
+  .video-container {
+    background: #0A0A14;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    position: relative;
+    aspect-ratio: 16/9;
+    max-width: 100%;
+    cursor: pointer;
+  }
+  .video-scene {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity 0.5s;
+  }
+  .video-scene.hidden { opacity: 0; pointer-events: none; }
+  .video-scene svg { width: 80%; max-width: 480px; }
+  .video-overlay {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: linear-gradient(transparent, rgba(0,0,0,0.8));
+    padding: 16px;
+    color: white;
+  }
+  .video-controls { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .v-btn { background: none; border: none; color: white; font-size: 18px; cursor: pointer; padding: 4px; }
+  .video-seek { flex: 1; height: 3px; background: rgba(255,255,255,0.3); border-radius: 2px; cursor: pointer; }
+  .video-seek-fill { height: 100%; background: var(--teal-200); border-radius: 2px; }
+  .video-title { font-size: 12px; font-weight: 600; }
+  .video-chapter { font-size: 11px; opacity: 0.7; }
+
+  /* ANIMATION: floating particles for hero */
+  @keyframes float1 { 0%,100% { transform: translate(0,0) rotate(0deg); } 50% { transform: translate(10px,-15px) rotate(5deg); } }
+  @keyframes float2 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-8px,12px); } }
+  @keyframes pulse-dot { 0%,100% { opacity: 0.4; transform: scale(1); } 50% { opacity: 0.9; transform: scale(1.2); } }
+
+  .float-el { position: absolute; opacity: 0.15; pointer-events: none; }
+  .float-el:nth-child(1) { top: 20%; left: 10%; animation: float1 6s ease-in-out infinite; }
+  .float-el:nth-child(2) { top: 60%; right: 12%; animation: float2 8s ease-in-out infinite; }
+  .float-el:nth-child(3) { bottom: 15%; left: 25%; animation: float1 7s ease-in-out infinite 1s; }
+
+  @media (max-width: 600px) {
+    .hero { padding: 36px 20px 28px; }
+    .audio-bar { padding: 10px 16px; }
+    .audio-progress-wrap { display: none; }
+    .main { padding: 20px 16px; }
+    .form-row { grid-template-columns: 1fr; }
+    .process-arrow { display: none; }
+    .persona-card { grid-template-columns: 1fr; }
+    .persona-avatar { margin: 0 auto; } 
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="float-el">&#9632;</div>
+  <div class="float-el">&#9650;</div>
+  <div class="float-el">&#9679;</div>
+  <div class="hero-badge">ALAN DIX, JANET FINLAY,
+GREGORY D. ABOWD, RUSSELL BEALE
+<br>HUMAN COMPUTER
+INTERACTION<br> Chapter 5</div>
+  <h1>Dasar-Dasar Desain Interaksi</h1>
+  <p>Media pembelajaran interaktif dilengkapi dengan narasi audio, animasi visual, dan kuis evaluasi mandiri.</p>
+  <div class="hero-meta">
+    <span>&#127911; Narasi Audio</span>
+    <span>&#127910; Animasi Visual</span>
+    <span>&#127775; 8 Topik Utama</span>
+    <span>&#127358; 15 Soal Kuis</span>
+  </div>
+</div>
+
+<!-- AUDIO BAR -->
+<div class="audio-bar">
+  <button class="audio-btn" id="playPauseBtn" onclick="toggleAudio()" title="Play/Pause narasi">&#9654;</button>
+  <div class="audio-track-info">
+    <div class="audio-track-title" id="trackTitle">Chapter 5: Interaction Design Basics</div>
+    <div class="audio-track-sub" id="trackSub">Klik play untuk memulai narasi</div>
+  </div>
+  <div class="eq-bars" id="eqBars">
+    <div class="eq-bar" id="eq1"></div>
+    <div class="eq-bar" id="eq2"></div>
+    <div class="eq-bar" id="eq3"></div>
+    <div class="eq-bar" id="eq4"></div>
+  </div>
+  <div class="audio-progress-wrap">
+    <div class="audio-progress" onclick="seekAudio(event)">
+      <div class="audio-progress-fill" id="audioProgressFill"></div>
+    </div>
+    <span class="audio-time" id="audioTime">0:00</span>
+  </div>
+  <select class="audio-speed" id="speedSelect" onchange="changeSpeed(this.value)">
+    <option value="0.75">0.75×</option>
+    <option value="1" selected>1×</option>
+    <option value="1.25">1.25×</option>
+    <option value="1.5">1.5×</option>
+  </select>
+</div>
+
+<!-- NAV TABS -->
+<div class="nav-tabs" id="navTabs">
+  <div class="nav-tab active" onclick="showSection('overview', this)">&#127968; Gambaran Umum</div>
+  <div class="nav-tab" onclick="showSection('design-basics', this)">&#9881; Apa itu Desain?</div>
+  <div class="nav-tab" onclick="showSection('process', this)">&#128260; Proses Desain</div>
+  <div class="nav-tab" onclick="showSection('user-focus', this)">&#128101; User Focus</div>
+  <div class="nav-tab" onclick="showSection('scenarios', this)">&#128218; Skenario</div>
+  <div class="nav-tab" onclick="showSection('navigation', this)">&#128506; Navigasi</div>
+  <div class="nav-tab" onclick="showSection('screen', this)">&#128444; Desain Layar</div>
+  <div class="nav-tab" onclick="showSection('iteration', this)">&#128257; Iterasi</div>
+  <div class="nav-tab" onclick="showSection('quiz', this)">&#10067; Kuis</div>
+  <div class="nav-tab" onclick="showSection('glossary', this)">&#128220; Glosarium</div>
+</div>
+
+<div class="main">
+
+  <!-- PROGRESS BAR -->
+  <div class="learning-progress" id="learningProgress">
+    <span class="progress-label">Progress Belajar</span>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width: 10%"></div></div>
+    </div>
+    <span class="progress-pct" id="progressPct">10%</span>
+  </div>
+
+  <!-- =================== SECTION: OVERVIEW =================== -->
+  <div class="section active" id="s-overview">
+    <div class="card">
+      <div class="card-title">Apa yang Akan Kamu Pelajari?</div>
+      <div class="card-sub">Chapter 5 mencakup elemen-elemen kunci dalam proses desain interaksi.</div>
+      <div class="concept-grid">
+        <div class="concept-card c-blue-light" onclick="showSection('design-basics', document.querySelectorAll('.nav-tab')[1])">
+          <div class="icon">&#9881;</div>
+          <h3>Apa itu Desain?</h3>
+          <p>Tujuan, batasan, dan trade-off dalam proses desain. Aturan emas: pahami materialmu.</p>
+        </div>
+        <div class="concept-card c-teal-light" onclick="showSection('process', document.querySelectorAll('.nav-tab')[2])">
+          <div class="icon">&#128260;</div>
+          <h3>Proses Desain</h3>
+          <p>Empat fase utama: requirements, analysis, design, iteration & prototyping.</p>
+        </div>
+        <div class="concept-card c-coral-light" onclick="showSection('user-focus', document.querySelectorAll('.nav-tab')[3])">
+          <div class="icon">&#128101;</div>
+          <h3>User Focus</h3>
+          <p>"Know your users" kenali, ajak bicara, amati. Persona sebagai alat desain.</p>
+        </div>
+        <div class="concept-card c-purple-light" onclick="showSection('scenarios', document.querySelectorAll('.nav-tab')[4])">
+          <div class="icon">&#128218;</div>
+          <h3>Skenario</h3>
+          <p>Cerita desain yang kaya. Cara merekam situasi dan menguji gagasan desain.</p>
+        </div>
+        <div class="concept-card c-amber-light" onclick="showSection('navigation', document.querySelectorAll('.nav-tab')[5])">
+          <div class="icon">&#128506;</div>
+          <h3>Desain Navigasi</h3>
+          <p>Struktur lokal dan global. Membantu pengguna tahu di mana mereka berada.</p>
+        </div>
+        <div class="concept-card c-green-light" onclick="showSection('screen', document.querySelectorAll('.nav-tab')[6])">
+          <div class="icon">&#128444;</div>
+          <h3>Desain Layar</h3>
+          <p>Pengelompokan, alignment, white space, estetika vs fungsi.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIDEO MODULE: OVERVIEW -->
+    <div class="card">
+      <div class="card-title">Video: Pengenalan Interaction Design</div>
+      <div class="card-sub">Klik untuk memutar animasi pengantar konsep</div>
+      <div class="video-container" id="videoMain" onclick="playVideoMain()">
+        <div class="video-scene" id="vScene0">
+          <svg viewBox="0 0 480 270" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:480px">
+            <!-- Background -->
+            <rect width="480" height="270" fill="#0A0A14"/>
+            <!-- Central play icon -->
+            <circle cx="240" cy="135" r="48" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+            <polygon points="228,115 228,155 268,135" fill="white" opacity="0.9"/>
+            <!-- Labels floating -->
+            <text x="80" y="60" fill="rgba(133,183,235,0.6)" font-size="12" font-family="DM Sans,sans-serif">Design</text>
+            <text x="320" y="80" fill="rgba(93,202,165,0.6)" font-size="12" font-family="DM Sans,sans-serif">User</text>
+            <text x="60" y="200" fill="rgba(239,159,39,0.6)" font-size="12" font-family="DM Sans,sans-serif">Prototype</text>
+            <text x="350" y="210" fill="rgba(175,169,236,0.6)" font-size="12" font-family="DM Sans,sans-serif">Interaction</text>
+            <!-- Decorative circles -->
+            <circle cx="80" cy="50" r="3" fill="rgba(133,183,235,0.5)"/>
+            <circle cx="400" cy="70" r="3" fill="rgba(93,202,165,0.5)"/>
+            <circle cx="60" cy="190" r="3" fill="rgba(239,159,39,0.5)"/>
+            <circle cx="420" cy="200" r="3" fill="rgba(175,169,236,0.5)"/>
+            <text x="240" y="230" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-size="11" font-family="DM Sans,sans-serif">Klik untuk memutar</text>
+          </svg>
+        </div>
+        <div class="video-scene hidden" id="vScene1">
+          <svg viewBox="0 0 480 270" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:480px">
+            <rect width="480" height="270" fill="#0A0A14"/>
+            <!-- Animated diagram: HCI model -->
+            <rect x="30" y="100" width="120" height="70" rx="10" fill="#185FA5" opacity="0.85"/>
+            <text x="90" y="131" text-anchor="middle" fill="white" font-size="13" font-weight="700" font-family="DM Sans,sans-serif">HUMAN</text>
+            <text x="90" y="150" text-anchor="middle" fill="rgba(255,255,255,0.7)" font-size="11" font-family="DM Sans,sans-serif">pengguna</text>
+            <rect x="330" y="100" width="120" height="70" rx="10" fill="#0F6E56" opacity="0.85"/>
+            <text x="390" y="131" text-anchor="middle" fill="white" font-size="13" font-weight="700" font-family="DM Sans,sans-serif">COMPUTER</text>
+            <text x="390" y="150" text-anchor="middle" fill="rgba(255,255,255,0.7)" font-size="11" font-family="DM Sans,sans-serif">sistem</text>
+            <!-- Center interaction label -->
+            <rect x="180" y="110" width="120" height="50" rx="8" fill="rgba(239,159,39,0.2)" stroke="#EF9F27" stroke-width="1"/>
+            <text x="240" y="133" text-anchor="middle" fill="#EF9F27" font-size="12" font-weight="700" font-family="DM Sans,sans-serif">INTERACTION</text>
+            <text x="240" y="150" text-anchor="middle" fill="rgba(239,159,39,0.8)" font-size="10" font-family="DM Sans,sans-serif">design</text>
+            <!-- Arrows -->
+            <line x1="150" y1="135" x2="180" y2="135" stroke="#85B7EB" stroke-width="1.5" marker-end="url(#arrowW)"/>
+            <line x1="300" y1="135" x2="330" y2="135" stroke="#85B7EB" stroke-width="1.5" marker-end="url(#arrowW)"/>
+            <defs><marker id="arrowW" markerWidth="6" markerHeight="6" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="none" stroke="#85B7EB" stroke-width="1"/></marker></defs>
+            <text x="240" y="40" text-anchor="middle" fill="white" font-size="16" font-weight="700" font-family="DM Sans,sans-serif">Human-Computer Interaction</text>
+            <text x="240" y="60" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-size="11" font-family="DM Sans,sans-serif">Chapter 5: Interaction Design Basics</text>
+            <text x="240" y="240" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-size="11" font-family="DM Sans,sans-serif">Desain bukan hanya tentang artefak &mdash; tapi tentang intervensi</text>
+          </svg>
+        </div>
+        <div class="video-overlay">
+          <div class="video-controls">
+            <button class="v-btn" id="vPlayBtn">&#9654;</button>
+            <div class="video-seek"><div class="video-seek-fill" id="vSeekFill" style="width:0%"></div></div>
+            <span style="font-size:11px;opacity:0.7" id="vTimeDisp">0:00</span>
+          </div>
+          <div class="video-title" id="vTitle">Pengenalan Interaction Design</div>
+          <div class="video-chapter">Chapter 5 &bull; Alan Dix</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- =================== SECTION: DESIGN BASICS =================== -->
+  <div class="section" id="s-design-basics">
+    <div class="card">
+      <div class="card-title">Apa itu Desain?</div>
+      <div class="card-sub">Desain = mencapai tujuan dalam batasan yang ada</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:20px">
+        <div style="background:var(--blue-50);border-radius:10px;padding:18px">
+          <div style="font-size:22px;margin-bottom:8px">&#127919;</div>
+          <div style="font-weight:700;color:var(--blue-800);margin-bottom:6px;font-size:15px">Goals (Tujuan)</div>
+          <div style="font-size:13px;color:var(--text)">Apa tujuan desain? Untuk siapa? Mengapa mereka membutuhkannya?</div>
+        </div>
+        <div style="background:var(--coral-50);border-radius:10px;padding:18px">
+          <div style="font-size:22px;margin-bottom:8px">&#128274;</div>
+          <div style="font-weight:700;color:var(--coral-600);margin-bottom:6px;font-size:15px">Constraints (Batasan)</div>
+          <div style="font-size:13px;color:var(--text)">Material apa? Standar apa? Biaya berapa? Waktu berapa lama?</div>
+        </div>
+        <div style="background:var(--amber-50);border-radius:10px;padding:18px">
+          <div style="font-size:22px;margin-bottom:8px">&#9878;</div>
+          <div style="font-weight:700;color:var(--amber-600);margin-bottom:6px;font-size:15px">Trade-off</div>
+          <div style="font-size:13px;color:var(--text)">Memilih tujuan atau batasan mana yang bisa dikompromikan agar yang lain tercapai.</div>
+        </div>
+      </div>
+      <div style="background:var(--blue-800);color:white;border-radius:10px;padding:20px;margin-bottom:16px">
+        <div style="font-size:13px;opacity:0.7;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.08em">Aturan Emas Desain</div>
+        <div style="font-family:'DM Serif Display',serif;font-size:22px;margin-bottom:8px">Pahami materialmu</div>
+        <div style="font-size:14px;opacity:0.85">Dalam HCI, material utama adalah <strong>manusia</strong> dan <strong>komputer</strong>. Kamu harus memahami keterbatasan dan kapasitas keduanya.</div>
+      </div>
+      <div style="background:var(--coral-50);border-radius:10px;padding:18px;border-left:4px solid var(--coral-200)">
+        <div style="font-weight:700;color:var(--coral-600);margin-bottom:8px;font-size:15px">&#128073; Human Error bukan Salah Pengguna</div>
+        <div style="font-size:14px;color:var(--text);line-height:1.65">Dix menegaskan: kesalahan manusia adalah sifat alami manusia. Sistem harus dirancang untuk <em>mengurangi kemungkinan kesalahan</em> dan <em>meminimalkan dampaknya</em> bukan menyalahkan pengguna. Seperti insinyur yang tidak menyalahkan beton jika retak, desainer tidak boleh menyalahkan pengguna jika antarmuka buruk.</div>
+      </div>
+    </div>
+
+    <!-- STEPPER: prinsip desain -->
+    <div class="card">
+      <div class="card-title">&#127756; Prinsip Inti: User sebagai Pusat</div>
+      <div class="card-sub">Tiga pesan utama Dix tentang desain yang berpusat pada pengguna</div>
+      <div class="stepper">
+        <div class="step-header">
+          <div class="step-dots" id="dots-design">
+            <div class="step-dot active" onclick="goStep('design',0)"></div>
+            <div class="step-dot" onclick="goStep('design',1)"></div>
+            <div class="step-dot" onclick="goStep('design',2)"></div>
+          </div>
+          <div class="step-nav">
+            <button class="step-btn" id="prev-design" onclick="prevStep('design')" disabled>&#8592; Prev</button>
+            <button class="step-btn" id="next-design" onclick="nextStep('design')">Next &#8594;</button>
+          </div>
+        </div>
+        <div class="step-content">
+          <div class="step-panel active" id="design-0">
+            <div style="display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap">
+              <div style="flex:1;min-width:220px">
+                <div style="font-size:36px;margin-bottom:12px">&#127919;</div>
+                <div style="font-size:19px;font-weight:700;color:var(--blue-900);margin-bottom:10px">Utamakan Pengguna</div>
+                <p style="font-size:14px;line-height:1.7;color:var(--text)">Dix menyatakan: inti dari interaction design adalah menempatkan pengguna di depan, menjaga pengguna di pusat, dan mengingat pengguna di akhir. Bukan produk, bukan teknologi tapi pengguna.</p>
+              </div>
+              <div style="background:var(--blue-50);border-radius:10px;padding:18px;min-width:200px;flex:1">
+                <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--blue-600);margin-bottom:10px">Kutipan Kunci</div>
+                <div style="font-style:italic;color:var(--blue-900);font-size:15px;line-height:1.5">"Taruh pengguna di depan, jaga pengguna di tengah, dan ingat pengguna di akhir."</div>
+                <div style="margin-top:8px;font-size:12px;color:var(--muted)">Alan Dix, Chapter 5</div>
+              </div>
+            </div>
+          </div>
+          <div class="step-panel" id="design-1">
+            <div style="display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap">
+              <div style="flex:1;min-width:220px">
+                <div style="font-size:36px;margin-bottom:12px">&#128270;</div>
+                <div style="font-size:19px;font-weight:700;color:var(--blue-900);margin-bottom:10px">Pahami Manusia sebagai Material</div>
+                <p style="font-size:14px;line-height:1.7;color:var(--text)">Manusia adalah material dalam HCI, seperti baja atau kayu dalam desain fisik. Insinyur memahami kekuatan dan kelemahan material fisik desainer HCI harus memahami psikologi, kapasitas, dan kegagalan manusia.</p>
+              </div>
+              <div style="background:var(--teal-50);border-radius:10px;padding:18px;min-width:200px;flex:1">
+                <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--teal-600);margin-bottom:10px">Analogi</div>
+                <div style="font-size:14px;color:var(--teal-800);line-height:1.55">Kursi baja memiliki desain berbeda dari kursi kayu karena sifat material berbeda. Desain HCI harus menyesuaikan diri dengan sifat manusia, bukan sebaliknya.</div>
+              </div>
+            </div>
+          </div>
+          <div class="step-panel" id="design-2">
+            <div style="display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap">
+              <div style="flex:1;min-width:220px">
+                <div style="font-size:36px;margin-bottom:12px">&#128737;</div>
+                <div style="font-size:19px;font-weight:700;color:var(--blue-900);margin-bottom:10px">Desain Intervensional</div>
+                <p style="font-size:14px;line-height:1.7;color:var(--text)">Dix mengusulkan: jangan berpikir tentang "mendesain sistem" berpikirlah tentang mendesain intervensi. Produk desain adalah intervensi yang mengubah situasi. Bahkan manual, tutorial, dan help system termasuk di dalamnya.</p>
+              </div>
+              <div style="background:var(--amber-50);border-radius:10px;padding:18px;min-width:200px;flex:1">
+                <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--amber-600);margin-bottom:10px">Contoh Nyata</div>
+                <div style="font-size:14px;color:var(--amber-800);line-height:1.55">Stapler listrik yang tidak bisa dipindah mengubah pola kerja seluruh kantor bukan hanya cara stapler digunakan. Desain interaksi mempengaruhi sistem kerja secara keseluruhan.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== SECTION: PROCESS =================== -->
+  <div class="section" id="s-process">
+    <div class="card">
+      <div class="card-title">Proses Desain Interaksi</div>
+      <div class="card-sub">Klik setiap tahap untuk melihat penjelasan detail. Proses ini bersifat iteratif.</div>
+      <div class="process-viz">
+        <div class="process-stages">
+          <div class="process-stage">
+            <div class="process-stage-circle highlighted" id="stage-0" onclick="selectStage(0)">&#128221;</div>
+            <div class="process-stage-label">Requirements</div>
+          </div>
+          <div class="process-arrow">&#8594;</div>
+          <div class="process-stage">
+            <div class="process-stage-circle" id="stage-1" onclick="selectStage(1)">&#128202;</div>
+            <div class="process-stage-label">Analysis</div>
+          </div>
+          <div class="process-arrow">&#8594;</div>
+          <div class="process-stage">
+            <div class="process-stage-circle" id="stage-2" onclick="selectStage(2)">&#128161;</div>
+            <div class="process-stage-label">Design</div>
+          </div>
+          <div class="process-arrow">&#8594;</div>
+          <div class="process-stage">
+            <div class="process-stage-circle" id="stage-3" onclick="selectStage(3)">&#128260;</div>
+            <div class="process-stage-label">Iteration</div>
+          </div>
+          <div class="process-arrow">&#8594;</div>
+          <div class="process-stage">
+            <div class="process-stage-circle" id="stage-4" onclick="selectStage(4)">&#128640;</div>
+            <div class="process-stage-label">Deployment</div>
+          </div>
+        </div>
+        <div class="process-desc" id="processDesc">
+          <strong>Requirements</strong> Apa yang dibutuhkan? Fase pertama adalah menetapkan apa yang benar-benar diperlukan. Teknik: wawancara, perekaman video, observasi langsung, analisis dokumen. Ethnography (bab 13) sangat berpengaruh di sini.
+        </div>
+      </div>
+      <div style="background:var(--amber-50);border-radius:10px;padding:16px;border-left:4px solid var(--amber-200)">
+        <strong style="color:var(--amber-800)">&#128161; Tip Penting dari Dix:</strong>
+        <span style="font-size:14px;color:var(--text)"> Tujuan iterasi bukan hanya menemukan masalah, melainkan memutuskan masalah mana yang <em>layak diperbaiki</em>. Tidak ada sistem yang sempurna dan sistem yang tampak sempurna berarti terlalu banyak usaha dihabiskan di proses desain itu sendiri.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== SECTION: USER FOCUS =================== -->
+  <div class="section" id="s-user-focus">
+    <div class="card">
+      <div class="card-title">User Focus: "Know Your Users"</div>
+      <div class="card-sub">Cara mendekati dan memahami pengguna sistem yang kita rancang</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:24px">
+        <div style="background:var(--blue-50);border-radius:10px;padding:16px">
+          <div style="font-size:20px;margin-bottom:8px">&#10067;</div>
+          <div style="font-weight:700;color:var(--blue-800);margin-bottom:5px;font-size:14px">Siapa mereka?</div>
+          <div style="font-size:13px">Muda/tua? Expert/novice? Siapa saja stakeholder sistem ini?</div>
+        </div>
+        <div style="background:var(--teal-50);border-radius:10px;padding:16px">
+          <div style="font-size:20px;margin-bottom:8px">&#128104;</div>
+          <div style="font-weight:700;color:var(--teal-800);margin-bottom:5px;font-size:14px">Mungkin tidak sepertimu</div>
+          <div style="font-size:13px">Desainer cenderung mendesain untuk dirinya sendiri. Bahaya terbesar dalam UX.</div>
+        </div>
+        <div style="background:var(--amber-50);border-radius:10px;padding:16px">
+          <div style="font-size:20px;margin-bottom:8px">&#128483;</div>
+          <div style="font-weight:700;color:var(--amber-600);margin-bottom:5px;font-size:14px">Ajak bicara</div>
+          <div style="font-size:13px">Wawancara, diskusi terbuka, participatory design libatkan mereka sejak awal.</div>
+        </div>
+        <div style="background:var(--purple-50);border-radius:10px;padding:16px">
+          <div style="font-size:20px;margin-bottom:8px">&#128065;</div>
+          <div style="font-weight:700;color:var(--purple-800);margin-bottom:5px;font-size:14px">Amati mereka</div>
+          <div style="font-size:13px">Apa yang dilakukan orang tidak selalu sama dengan apa yang mereka katakan. Observasi langsung sangat penting.</div>
+        </div>
+        <div style="background:var(--coral-50);border-radius:10px;padding:16px">
+          <div style="font-size:20px;margin-bottom:8px">&#127929;</div>
+          <div style="font-weight:700;color:var(--coral-600);margin-bottom:5px;font-size:14px">Gunakan imajinasi</div>
+          <div style="font-size:13px">Jika tak bisa langsung akses pengguna, ciptakan persona, gambaran imajiner pengguna inti yang detail.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PERSONA DEMO -->
+    <div class="card">
+      <div class="card-title">&#128100; Contoh: Persona dalam Desain</div>
+      <div class="card-sub">Persona adalah gambaran kaya pengguna imajiner yang mewakili kelompok pengguna utama</div>
+      <div class="persona-card">
+        <div class="persona-avatar">B</div>
+        <div>
+          <div class="persona-name">Betty</div>
+          <div class="persona-role">Warehouse Manager &bull; Simpkins Brothers Engineering</div>
+          <div class="persona-tags">
+            <span class="persona-tag">37 tahun</span>
+            <span class="persona-tag">12 tahun di SBE</span>
+            <span class="persona-tag">2 anak</span>
+            <span class="persona-tag">Diploma Bisnis</span>
+            <span class="persona-tag">Keterbatasan tangan kanan</span>
+          </div>
+          <div class="persona-bio">Betty tidak kuliah, tapi belajar malam hari untuk meraih diploma bisnis. Ia antusias dengan pekerjaannya dan senang mendelegasikan tanggung jawab. Namun, ia merasa terancam oleh sistem komputer baru ini sudah yang ketiga kalinya. Kursus komputer yang pernah diikutinya terganggu karena ia dipromosi. Penglihatannya sempurna, tapi gerakan tangan kanannya sedikit terbatas akibat kecelakaan tiga tahun lalu.</div>
+        </div>
+      </div>
+      <div style="background:var(--blue-50);border-radius:10px;padding:16px;margin-top:16px">
+        <div style="font-size:13px;font-weight:600;color:var(--blue-800);margin-bottom:6px">Mengapa detail persona penting?</div>
+        <div style="font-size:14px;color:var(--text)">Detail yang tampak berlebihan sebenarnya esensial. Hanya dengan merasakan Betty sebagai orang nyata, tim desain bisa membayangkan bagaimana ia akan bereaksi terhadap setiap keputusan desain. Tim bisa bertanya: "Bagaimana Betty akan menyikapi ini?"</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== SECTION: SCENARIOS =================== -->
+  <div class="section" id="s-scenarios">
+    <div class="card">
+      <div class="card-title">Skenario: Cerita Desain</div>
+      <div class="card-sub">Skenario adalah cerita interaksi yang kaya representasi desain paling sederhana namun paling fleksibel</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:20px">
+        <div style="background:var(--purple-50);border-radius:10px;padding:16px">
+          <div style="font-weight:700;color:var(--purple-800);margin-bottom:5px">Komunikasi</div>
+          <div style="font-size:13px">Mudah dipahami antar desainer, klien, dan pengguna dibanding ide abstrak</div>
+        </div>
+        <div style="background:var(--teal-50);border-radius:10px;padding:16px">
+          <div style="font-weight:700;color:var(--teal-800);margin-bottom:5px">Validasi Model</div>
+          <div style="font-size:13px">Skenario bisa "dimainkan" terhadap task model atau dialog model yang lebih formal</div>
+        </div>
+        <div style="background:var(--amber-50);border-radius:10px;padding:16px">
+          <div style="font-weight:700;color:var(--amber-600);margin-bottom:5px">Ekspresikan Dinamika</div>
+          <div style="font-size:13px">Screenshot individual tidak menunjukkan perilaku sistem. Skenario menangkap alur.</div>
+        </div>
+      </div>
+      <div class="scenario-box">
+        <div class="scenario-text">
+          <strong>Contoh Skenario:</strong> Brian ingin menonton film baru dan mengundangnya bagi Alison, tapi ia tahu Alison tidak menyukai film bertema "seni". Ia memutuskan melihat dulu, lalu menghubungkan personal movie player ke komputernya via Bluetooth...
+          <div class="scenario-highlight">&#10071; Skenario memaksa desainer berpikir detail: ibu jari Brian menutupi layar LCD ketika memegang pisau Swiss Army yang didesain dengan antarmuka layar kecil. Masalah terdeteksi sebelum dibuat!</div>
+          ... setelah unduhan selesai, Brian menikmati film saat makan siang. Ia bahkan bisa berbagi audio dengan Alison menggunakan speaker terarah bawaan tanpa mengganggu orang lain di kantin.
+        </div>
+      </div>
+      <div style="margin-top:16px;background:var(--blue-50);border-radius:10px;padding:16px">
+        <div style="font-size:13px;font-weight:600;color:var(--blue-800);margin-bottom:8px">Linearitas Skenario: Kekuatan dan Kelemahan</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--green-600);margin-bottom:4px">✓ Kekuatan</div>
+            <div style="font-size:13px">Kehidupan kita linear mudah dipahami sebagai narasi sederhana. Kita adalah storyteller alami.</div>
+          </div>
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--coral-600);margin-bottom:4px">✗ Kelemahan</div>
+            <div style="font-size:13px">Tidak menampilkan alternatif. Mudah melewatkan tindakan yang tidak disengaja pengguna.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== SECTION: NAVIGATION =================== -->
+  <div class="section" id="s-navigation">
+    <div class="card">
+      <div class="card-title">Desain Navigasi</div>
+      <div class="card-sub">Membantu pengguna tahu di mana mereka, di mana sudah, dan ke mana bisa pergi</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:24px">
+        <div style="background:var(--blue-50);border-radius:10px;padding:16px">
+          <div style="font-size:18px;margin-bottom:6px">&#128205;</div>
+          <div style="font-weight:700;color:var(--blue-800);font-size:14px;margin-bottom:4px">Tahu di mana kamu berada</div>
+          <div style="font-size:13px">Breadcrumbs, judul halaman, indikator status</div>
+        </div>
+        <div style="background:var(--teal-50);border-radius:10px;padding:16px">
+          <div style="font-size:18px;margin-bottom:6px">&#128073;</div>
+          <div style="font-weight:700;color:var(--teal-800);font-size:14px;margin-bottom:4px">Tahu apa yang bisa dilakukan</div>
+          <div style="font-size:13px">Tombol yang jelas, link yang terlihat, affordance yang tepat</div>
+        </div>
+        <div style="background:var(--amber-50);border-radius:10px;padding:16px">
+          <div style="font-size:18px;margin-bottom:6px">&#128269;</div>
+          <div style="font-weight:700;color:var(--amber-600);font-size:14px;margin-bottom:4px">Tahu ke mana akan pergi</div>
+          <div style="font-size:13px">Label yang informatif, preview tujuan navigasi</div>
+        </div>
+        <div style="background:var(--purple-50);border-radius:10px;padding:16px">
+          <div style="font-size:18px;margin-bottom:6px">&#128336;</div>
+          <div style="font-weight:700;color:var(--purple-800);font-size:14px;margin-bottom:4px">Tahu sudah ke mana</div>
+          <div style="font-size:13px">History, visited links, riwayat navigasi</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NAVIGATION DEMO INTERACTIVE -->
+    <div class="card">
+      <div class="card-title">&#127895; Demo: Navigasi Hierarki</div>
+      <div class="card-sub">Jelajahi contoh navigasi yang baik vs buruk</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;flex-wrap:wrap">
+        <div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:8px;color:var(--green-600)">&#10003; Navigasi Baik</div>
+          <div class="nav-demo">
+            <div class="nav-demo-bar">
+              <span style="font-weight:600;font-size:13px">&#128184; Sistem Pesan</span>
+            </div>
+            <div class="nav-demo-content">
+              <div class="nav-breadcrumb">
+                <span onclick="navDemo('good','home')">Beranda</span> &rsaquo;
+                <span onclick="navDemo('good','admin')">Admin</span> &rsaquo;
+                <span style="color:var(--text)">Kelola Pengguna</span>
+              </div>
+              <div style="font-size:13px;font-weight:600;color:var(--text);margin-top:4px">Kelola Pengguna</div>
+              <div class="nav-links">
+                <div class="nav-link-item" onclick="navDemo('good','add')">
+                  <span>&#10133; Tambah Pengguna Baru</span>
+                  <span class="arrow-r">&#8250;</span>
+                </div>
+                <div class="nav-link-item" onclick="navDemo('good','remove')">
+                  <span>&#10134; Hapus Pengguna</span>
+                  <span class="arrow-r">&#8250;</span>
+                </div>
+                <div class="nav-link-item" onclick="navDemo('good','list')">
+                  <span>&#128101; Lihat Semua Pengguna</span>
+                  <span class="arrow-r">&#8250;</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:8px;color:var(--coral-600)">&#10007; Navigasi Buruk</div>
+          <div class="nav-demo" style="opacity:0.85">
+            <div class="nav-demo-bar" style="background:#444;">
+              <span style="font-weight:600;font-size:13px">SISTEM</span>
+            </div>
+            <div class="nav-demo-content">
+              <div style="display:flex;flex-direction:column;gap:6px">
+                <div class="nav-link-item" style="border-color:transparent;color:var(--muted)">
+                  <span>Item 1</span>
+                </div>
+                <div class="nav-link-item" style="border-color:transparent;color:var(--muted)">
+                  <span>Item 2</span>
+                </div>
+                <div class="nav-link-item" style="border-color:transparent;color:var(--muted)">
+                  <span>AKTIF</span>
+                </div>
+              </div>
+              <div style="font-size:12px;color:var(--muted);margin-top:auto">Tidak ada breadcrumb. Label tidak informatif.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="background:var(--amber-50);border-radius:10px;padding:14px;border-left:3px solid var(--amber-200)">
+        <strong style="color:var(--amber-800);font-size:13px">&#9888; "Big Button Trap":</strong>
+        <span style="font-size:13px;color:var(--text)"> Sistem informasi publik dengan layar sentuh sering memiliki tombol besar tapi label singkat. Pengguna sering salah pilih layar dan harus kembali. Solusi: tambahkan keterangan lebih dari satu-dua kata, meski kurang estetis.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== SECTION: SCREEN DESIGN =================== -->
+  <div class="section" id="s-screen">
+    <div class="card">
+      <div class="card-title">Desain Layar dan Layout</div>
+      <div class="card-sub">Prinsip dasar: form follows function. Biarkan interaksi yang dibutuhkan menentukan layout.</div>
+
+      <!-- STEPPER SCREEN DESIGN -->
+      <div class="stepper">
+        <div class="step-header">
+          <div class="step-dots" id="dots-screen">
+            <div class="step-dot active" onclick="goStep('screen',0)"></div>
+            <div class="step-dot" onclick="goStep('screen',1)"></div>
+            <div class="step-dot" onclick="goStep('screen',2)"></div>
+            <div class="step-dot" onclick="goStep('screen',3)"></div>
+          </div>
+          <div class="step-nav">
+            <button class="step-btn" id="prev-screen" onclick="prevStep('screen')" disabled>&#8592; Prev</button>
+            <button class="step-btn" id="next-screen" onclick="nextStep('screen')">Next &#8594;</button>
+          </div>
+        </div>
+        <div class="step-content">
+          <div class="step-panel active" id="screen-0">
+            <h3 style="color:var(--blue-900);margin-bottom:12px">1. Pengelompokan dan Struktur</h3>
+            <p style="font-size:14px;margin-bottom:16px">Item yang secara logika berhubungan harus dikelompokkan secara fisik. Struktur visual harus mencerminkan struktur logis.</p>
+            <div class="screen-demo">
+              <div class="screen-demo-title-bar">
+                <div class="dot-r"></div><div class="dot-y"></div><div class="dot-g"></div>
+                <span style="margin-left:8px">Form Pemesanan</span>
+              </div>
+              <div class="form-section">
+                <div class="form-section-title">&#128179; Detail Tagihan</div>
+                <div class="form-row">
+                  <div class="form-group"><label class="form-label">Nama</label><input class="form-input-demo" placeholder="Nasrul"></div>
+                  <div class="form-group"><label class="form-label">Email</label><input class="form-input-demo" placeholder="nas@email.com"></div>
+                </div>
+                <hr class="form-divider">
+                <div class="form-section-title">&#128666; Detail Pengiriman</div>
+                <div class="form-row">
+                  <div class="form-group"><label class="form-label">Alamat</label><input class="form-input-demo" placeholder="Jl. Cikole. 1"></div>
+                  <div class="form-group"><label class="form-label">Kota</label><input class="form-input-demo" placeholder="Sukabumi"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="step-panel" id="screen-1">
+            <h3 style="color:var(--blue-900);margin-bottom:12px">2. Alignment (Penyelarasan)</h3>
+            <p style="font-size:14px;margin-bottom:16px">Teks rata kiri untuk daftar teks. Angka rata kanan (integer) atau di titik desimal. Alignment memberi isyarat visual tentang besaran dan hubungan.</p>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+              <div>
+                <div style="font-size:12px;font-weight:600;color:var(--coral-600);margin-bottom:8px">&#10007; Sulit dibaca</div>
+                <div style="font-family:monospace;font-size:14px;background:var(--gray-50);padding:14px;border-radius:8px;border:1px solid var(--border)">
+                  <div>532.56</div>
+                  <div>&nbsp;&nbsp;&nbsp;179.3</div>
+                  <div>&nbsp;256.317</div>
+                  <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;15</div>
+                  <div>&nbsp;73.948</div>
+                </div>
+              </div>
+              <div>
+                <div style="font-size:12px;font-weight:600;color:var(--green-600);margin-bottom:8px">&#10003; Mudah dibandingkan</div>
+                <div style="font-family:monospace;font-size:14px;background:var(--green-50);padding:14px;border-radius:8px;border:1px solid var(--green-200)">
+                  <div style="text-align:right">532.56&nbsp;&nbsp;</div>
+                  <div style="text-align:right">179.30&nbsp;&nbsp;</div>
+                  <div style="text-align:right">256.317</div>
+                  <div style="text-align:right">&nbsp;15.000</div>
+                  <div style="text-align:right">&nbsp;73.948</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="step-panel" id="screen-2">
+            <h3 style="color:var(--blue-900);margin-bottom:12px">3. White Space (Ruang Kosong)</h3>
+            <p style="font-size:14px;margin-bottom:16px">Ruang kosong bukan pemborosan ini alat desain yang kuat. Digunakan untuk memisahkan blok, menciptakan struktur kompleks, dan menyoroti elemen penting.</p>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+              <div style="background:white;border:1px solid var(--border);border-radius:8px;padding:12px;text-align:center">
+                <div style="background:var(--blue-200);height:20px;border-radius:4px;margin-bottom:8px"></div>
+                <div style="background:var(--blue-50);height:12px;border-radius:4px;margin-bottom:4px"></div>
+                <div style="background:var(--blue-50);height:12px;border-radius:4px;margin-bottom:12px"></div>
+                <div style="background:var(--blue-200);height:20px;border-radius:4px;"></div>
+                <div style="font-size:11px;color:var(--muted);margin-top:8px">Memisahkan blok</div>
+              </div>
+              <div style="background:white;border:1px solid var(--border);border-radius:8px;padding:12px;text-align:center">
+                <div style="display:flex;gap:4px;height:70px">
+                  <div style="flex:1;background:var(--teal-50);border-radius:4px;display:flex;flex-direction:column;gap:4px;padding:6px">
+                    <div style="background:var(--teal-200);height:10px;border-radius:3px"></div>
+                    <div style="background:var(--teal-50);height:8px;border-radius:3px;border:1px solid var(--teal-200)"></div>
+                    <div style="background:var(--teal-50);height:8px;border-radius:3px;border:1px solid var(--teal-200)"></div>
+                  </div>
+                  <div style="flex:2;background:var(--blue-50);border-radius:4px"></div>
+                </div>
+                <div style="font-size:11px;color:var(--muted);margin-top:8px">Struktur kompleks</div>
+              </div>
+              <div style="background:white;border:1px solid var(--border);border-radius:8px;padding:12px;text-align:center">
+                <div style="font-size:11px;color:var(--muted);margin-bottom:4px;text-align:left">Teks normal...</div>
+                <div style="background:var(--amber-50);border-radius:4px;padding:8px;margin:8px 0;font-size:12px;color:var(--amber-800)">Kutipan penting disorot</div>
+                <div style="font-size:11px;color:var(--muted);text-align:left">...teks normal lagi</div>
+                <div style="font-size:11px;color:var(--muted);margin-top:8px">Menyoroti</div>
+              </div>
+            </div>
+          </div>
+          <div class="step-panel" id="screen-3">
+            <h3 style="color:var(--blue-900);margin-bottom:12px">4. Estetika vs Utilitas</h3>
+            <p style="font-size:14px;margin-bottom:16px">Antarmuka cantik tidak selalu antarmuka yang baik. Namun estetika yang diterapkan dengan cermat dapat meningkatkan keterpahaman.</p>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+              <div style="background:var(--coral-50);border-radius:10px;padding:16px;border:1px solid var(--coral-200)">
+                <div style="font-weight:700;color:var(--coral-600);font-size:14px;margin-bottom:10px">&#10007; Contoh Buruk</div>
+                <div style="background:linear-gradient(45deg,red,orange,yellow,green,blue);border-radius:6px;padding:10px;text-align:center">
+                  <span style="font-size:13px;color:white;font-weight:700;text-shadow:0 0 4px black">Teks di atas background kontras tinggi</span>
+                </div>
+                <div style="font-size:12px;color:var(--coral-800);margin-top:8px">Sulit dibaca. Desainer terbawa estetika tanpa mempertimbangkan keterbacaan.</div>
+              </div>
+              <div style="background:var(--green-50);border-radius:10px;padding:16px;border:1px solid var(--green-200)">
+                <div style="font-weight:700;color:var(--green-600);font-size:14px;margin-bottom:10px">&#10003; Contoh Baik</div>
+                <div style="background:#F8F9FA;border-radius:6px;padding:10px;text-align:center;border:1px solid var(--border)">
+                  <span style="font-size:13px;color:#2C2C2A;font-weight:500">Teks dengan kontras yang baik</span>
+                </div>
+                <div style="font-size:12px;color:var(--green-800);margin-top:8px">Mudah dibaca. Estetika mendukung fungsi, bukan menghalanginya.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== SECTION: ITERATION =================== -->
+  <div class="section" id="s-iteration">
+    <div class="card">
+      <div class="card-title">Iterasi dan Prototyping</div>
+      <div class="card-sub">Karena situasi manusia kompleks, desain pertama tidak akan pernah sempurna</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;flex-wrap:wrap">
+        <div>
+          <div style="font-size:15px;font-weight:700;color:var(--blue-900);margin-bottom:10px">&#128257; Siklus Iterasi</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;align-items:center;gap:12px;background:var(--blue-50);border-radius:8px;padding:12px">
+              <div style="width:32px;height:32px;background:var(--blue-600);border-radius:50%;display:flex;align-items:center;justify-content: center;color:white;font-weight:700;font-size:13px;flex-shrink:0">1</div>
+              <div style="font-size:13px"><strong>Desain</strong> versi awal atau perbaikan</div>
+            </div>
+            <div style="text-align:center;font-size:18px;color:var(--blue-200)">&#8595;</div>
+            <div style="display:flex;align-items:center;gap:12px;background:var(--teal-50);border-radius:8px;padding:12px">
+              <div style="width:32px;height:32px;background:var(--teal-600);border-radius:50%;display:flex;align-items:center;justify-content: center;color:white;font-weight:700;font-size:13px;flex-shrink:0">2</div>
+              <div style="font-size:13px"><strong>Prototype</strong> kertas, mockup, atau software</div>
+            </div>
+            <div style="text-align:center;font-size:18px;color:var(--teal-200)">&#8595;</div>
+            <div style="display:flex;align-items:center;gap:12px;background:var(--amber-50);border-radius:8px;padding:12px">
+              <div style="width:32px;height:32px;background:var(--amber-600);border-radius:50%;display:flex;align-items:center;justify-content: center;color:white;font-weight:700;font-size:13px;flex-shrink:0">3</div>
+              <div style="font-size:13px"><strong>Evaluasi</strong> formative atau summative</div>
+            </div>
+            <div style="text-align:center;font-size:18px;color:var(--amber-200)">&#8595;</div>
+            <div style="display:flex;align-items:center;gap:12px;background:var(--coral-50);border-radius:8px;padding:12px">
+              <div style="width:32px;height:32px;background:var(--coral-600);border-radius:50%;display:flex;align-items:center;justify-content: center;color:white;font-weight:700;font-size:13px;flex-shrink:0">4</div>
+              <div style="font-size:13px"><strong>Perbaikan</strong> &rarr; kembali ke langkah 1</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:15px;font-weight:700;color:var(--blue-900);margin-bottom:10px">&#9968; Bahaya Local Maxima</div>
+          <p style="font-size:14px;line-height:1.65;margin-bottom:12px">Iterasi adalah pendekatan <em>hill-climbing</em>. Seperti mendaki bukit: kamu bisa berakhir di puncak kecil (local maximum) jika memulai dari titik yang salah, padahal ada puncak yang jauh lebih tinggi (global maximum) di tempat lain.</p>
+          <div style="background:var(--purple-50);border-radius:10px;padding:14px">
+            <div style="font-size:13px;font-weight:600;color:var(--purple-800);margin-bottom:6px">Dua syarat iterasi berhasil:</div>
+            <div style="font-size:13px;color:var(--text)">1. <strong>Memahami apa yang salah</strong> dan cara memperbaikinya<br>2. <strong>Titik awal yang baik</strong> teori dan model yang solid membantu menghindari local maxima</div>
+          </div>
+          <div style="background:var(--teal-50);border-radius:10px;padding:14px;margin-top:12px">
+            <div style="font-size:13px;font-weight:600;color:var(--teal-800);margin-bottom:4px">Formative vs Summative Evaluation</div>
+            <div style="font-size:13px;color:var(--text)"><strong>Formative</strong>: dilakukan di tengah proses untuk meningkatkan desain.<br><strong>Summative</strong>: dilakukan di akhir untuk memverifikasi apakah produk cukup baik.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== SECTION: QUIZ =================== -->
+  <div class="section" id="s-quiz">
+    <div class="card">
+      <div class="card-title">&#127358; Kuis Evaluasi Mandiri</div>
+      <div class="card-sub">Uji pemahamanmu tentang Chapter 5. Setiap soal hanya bisa dijawab sekali.</div>
+      <div class="quiz-container">
+        <div id="quizContainer">
+          <!-- quiz generated by JS -->
+        </div>
+        <div class="quiz-nav-row">
+          <span class="quiz-counter" id="quizCounter">Soal 1 dari 10</span>
+          <span class="quiz-score-badge" id="quizScore">Skor: 0</span>
+        </div>
+        <div id="quizResult" style="display:none;text-align:center;padding:30px">
+          <div style="font-size:48px;margin-bottom:12px" id="resultEmoji">&#127881;</div>
+          <div style="font-size:22px;font-weight:700;color:var(--blue-900);margin-bottom:8px" id="resultTitle">Selesai!</div>
+          <div style="font-size:16px;color:var(--muted);margin-bottom:20px" id="resultMsg"></div>
+          <button class="step-btn" style="background:var(--blue-600);color:white;border-color:var(--blue-600)" onclick="resetQuiz()">Ulangi Kuis</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== SECTION: GLOSSARY =================== -->
+  <div class="section" id="s-glossary">
+    <div class="card">
+      <div class="card-title">&#128220; Glosarium Istilah Chapter 5</div>
+      <div class="card-sub">Klik istilah untuk melihat definisi lengkap</div>
+      <div class="glossary-grid" id="glossaryGrid">
+        <!-- generated by JS -->
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+// =================== AUDIO WITH CUSTOM FILE ===================
+// Ganti 'NAMA_FILE_AUDIO_ANDA.mp3' dengan nama file audio Anda.
+// Pastikan file tersebut berada di folder yang sama dengan file HTML ini.
+const CUSTOM_AUDIO_FILE = 'Audio_1.wav'; // <-- GANTI DENGAN NAMA FILE ANDA
+
+let audio = new Audio(CUSTOM_AUDIO_FILE);
+let isPlaying = false;
+let currentSection = 'overview';
+let progressInterval = null;
+
+// Element references
+const playPauseBtn = document.getElementById('playPauseBtn');
+const trackTitle = document.getElementById('trackTitle');
+const trackSub = document.getElementById('trackSub');
+const eqBars = document.querySelectorAll('.eq-bar');
+const audioProgressFill = document.getElementById('audioProgressFill');
+const audioTimeDisplay = document.getElementById('audioTime');
+const speedSelect = document.getElementById('speedSelect');
+
+// Function to update UI based on section (optional, just for info)
+function updateAudioTrack(section) {
+  currentSection = section;
+  // Optional: change track title based on section
+  trackTitle.textContent = getSectionTitle(section);
+  // We don't stop the audio when switching sections, just update the display info
+  if(!isPlaying) {
+    trackSub.textContent = 'Klik play untuk memulai narasi';
+  }
+}
+
+function toggleAudio() {
+  if (isPlaying) {
+    stopAudio();
+  } else {
+    startAudio();
+  }
+}
+
+function startAudio() {
+  // If audio is already playing, do nothing
+  if (isPlaying) return;
+  
+  // Reset and play
+  audio.play().catch(e => {
+    console.error("Error playing audio:", e);
+    trackSub.textContent = 'Error: File audio tidak ditemukan atau tidak dapat diputar';
+  });
+  
+  isPlaying = true;
+  playPauseBtn.innerHTML = '&#9646;&#9646;';
+  trackSub.textContent = 'Sedang diputar...';
+  eqBars.forEach(b => b.classList.add('active'));
+  
+  // Start progress update interval
+  if (progressInterval) clearInterval(progressInterval);
+  progressInterval = setInterval(updateProgress, 500);
+}
+
+function stopAudio() {
+  audio.pause();
+  isPlaying = false;
+  playPauseBtn.innerHTML = '&#9654;';
+  trackSub.textContent = 'Dijeda';
+  eqBars.forEach(b => b.classList.remove('active'));
+  clearInterval(progressInterval);
+}
+
+function updateProgress() {
+  if (audio.duration && !isNaN(audio.duration)) {
+    const pct = (audio.currentTime / audio.duration) * 100;
+    audioProgressFill.style.width = pct + '%';
+    const mins = Math.floor(audio.currentTime / 60);
+    const secs = Math.floor(audio.currentTime % 60);
+    audioTimeDisplay.textContent = mins + ':' + String(secs).padStart(2,'0');
+  }
+}
+
+function seekAudio(e) {
+  if (audio.duration && !isNaN(audio.duration)) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const pct = (e.clientX - rect.left) / rect.width;
+    audio.currentTime = pct * audio.duration;
+    updateProgress(); // immediate update
+  }
+}
+
+function changeSpeed(val) {
+  audio.playbackRate = parseFloat(val);
+}
+
+function getSectionTitle(section) {
+  const titles = {
+    overview: 'Gambaran Umum', 'design-basics': 'Apa itu Desain?',
+    process: 'Proses Desain', 'user-focus': 'User Focus',
+    scenarios: 'Skenario', navigation: 'Desain Navigasi',
+    screen: 'Desain Layar', iteration: 'Iterasi & Prototyping',
+    quiz: 'Kuis Evaluasi', glossary: 'Glosarium'
+  };
+  return titles[section] || section;
+}
+
+// Audio event listeners
+audio.addEventListener('ended', () => {
+  isPlaying = false;
+  playPauseBtn.innerHTML = '&#9654;';
+  trackSub.textContent = 'Selesai';
+  eqBars.forEach(b => b.classList.remove('active'));
+  clearInterval(progressInterval);
+  audioProgressFill.style.width = '100%';
+  audioTimeDisplay.textContent = formatTime(audio.duration);
+});
+
+audio.addEventListener('loadedmetadata', () => {
+  audioTimeDisplay.textContent = formatTime(audio.duration);
+});
+
+audio.addEventListener('timeupdate', () => {
+  if (audio.duration && !isNaN(audio.duration)) {
+    const pct = (audio.currentTime / audio.duration) * 100;
+    audioProgressFill.style.width = pct + '%';
+    audioTimeDisplay.textContent = formatTime(audio.currentTime);
+  }
+});
+
+function formatTime(seconds) {
+  if (isNaN(seconds)) return '0:00';
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  return mins + ':' + String(secs).padStart(2,'0');
+}
+
+// =================== STATE & OTHERS (unchanged except audio init) ===================
+const sections = ['overview','design-basics','process','user-focus','scenarios','navigation','screen','iteration','quiz','glossary'];
+const progressBySection = {overview:10,'design-basics':25,process:40,'user-focus':55,scenarios:65,navigation:75,screen:85,iteration:90,quiz:100,glossary:95};
+const stepStates = {};
+
+function showSection(id, tabEl) {
+  sections.forEach(s => {
+    const el = document.getElementById('s-' + s);
+    if (el) el.classList.remove('active');
+  });
+  const target = document.getElementById('s-' + id);
+  if (target) target.classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  if (tabEl) tabEl.classList.add('active');
+  const pct = progressBySection[id] || 10;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressPct').textContent = pct + '%';
+  window.scrollTo({top: 0, behavior: 'smooth'});
+  if (id === 'quiz') initQuiz();
+  if (id === 'glossary') initGlossary();
+  updateAudioTrack(id);
+}
+
+function initStepState(name, total) {
+  if (!stepStates[name]) stepStates[name] = { current: 0, total };
+}
+function goStep(name, idx) {
+  const state = stepStates[name];
+  if (!state) return;
+  const oldPanel = document.getElementById(name + '-' + state.current);
+  if (oldPanel) oldPanel.classList.remove('active');
+  state.current = idx;
+  const newPanel = document.getElementById(name + '-' + idx);
+  if (newPanel) newPanel.classList.add('active');
+  const dots = document.querySelectorAll('#dots-' + name + ' .step-dot');
+  dots.forEach((d, i) => {
+    d.classList.remove('active','done');
+    if (i < idx) d.classList.add('done');
+    if (i === idx) d.classList.add('active');
+  });
+  const prevBtn = document.getElementById('prev-' + name);
+  const nextBtn = document.getElementById('next-' + name);
+  if (prevBtn) prevBtn.disabled = idx === 0;
+  if (nextBtn) nextBtn.disabled = idx === state.total - 1;
+}
+function nextStep(name) {
+  const state = stepStates[name];
+  if (!state) return;
+  if (state.current < state.total - 1) goStep(name, state.current + 1);
+}
+function prevStep(name) {
+  const state = stepStates[name];
+  if (!state) return;
+  if (state.current > 0) goStep(name, state.current - 1);
+}
+initStepState('design', 3);
+initStepState('screen', 4);
+
+const stageDescs = [
+  '<strong>Requirements</strong> Apa yang dibutuhkan? Fase pertama adalah menetapkan apa yang benar-benar diperlukan. Teknik: wawancara, perekaman video, observasi langsung, analisis dokumen. Ethnography (bab 13) sangat berpengaruh di sini.',
+  '<strong>Analysis</strong> Hasil observasi dan wawancara perlu diorganisir. Task models (bab 15) dan skenario digunakan untuk merekam situasi nyata serta situasi yang diinginkan. Skenario memberikan gambaran hidup tentang interaksi.',
+  '<strong>Design</strong> Dari "apa yang diinginkan" ke "bagaimana melakukannya". Gunakan design rules, guidelines, dan prinsip (bab 7). Notasi dialog dan model navigasi dicatat. Input dari teori kognitif, organisasi, dan komunikasi sangat membantu.',
+  '<strong>Iteration & Prototyping</strong> Manusia kompleks; desain pertama tidak akan sempurna. Evaluasi desain (formative), perbaiki, prototipe, evaluasi lagi — sampai tidak ada lagi masalah yang ekonomis untuk diperbaiki.',
+  '<strong>Implementation & Deployment</strong> Ketika puas dengan desain: tulis kode, mungkin buat hardware, tulis dokumentasi dan manual. Bab 8 membahas arsitektur software untuk antarmuka pengguna.'
+];
+function selectStage(idx) {
+  document.querySelectorAll('.process-stage-circle').forEach((el, i) => {
+    el.classList.toggle('highlighted', i === idx);
+  });
+  document.getElementById('processDesc').innerHTML = stageDescs[idx];
+}
+
+function navDemo(type, dest) {
+  console.log('Nav demo:', type, dest);
+}
+
+const quizData = [
+  {
+    q: 'Menurut Alan Dix, definisi paling sederhana dari "desain" adalah...',
+    opts: ['Membuat produk yang indah secara visual','Mencapai tujuan dalam batasan yang ada','Memenuhi semua keinginan pengguna','Menerapkan teknologi terbaru'],
+    correct: 1,
+    feedback: 'Dix mendefinisikan desain sebagai "achieving goals within constraints" mencapai tujuan dalam batasan. Trade-off adalah bagian alami dari proses ini.'
+  },
+  {
+    q: '"Aturan emas desain" menurut Dix dalam konteks HCI adalah...',
+    opts: ['Selalu ikuti tren desain terkini','Pahami materialmu yaitu manusia dan komputer','Gunakan warna yang menarik dan konsisten','Ikuti standar platform yang berlaku'],
+    correct: 1,
+    feedback: 'The golden rule of design: "understand your materials." Dalam HCI, material utama adalah manusia (aspek psikologis/sosial) dan komputer (keterbatasan/kapasitas).'
+  },
+  {
+    q: 'Apa yang dimaksud Dix dengan "human error" dalam desain antarmuka?',
+    opts: ['Kesalahan yang murni disebabkan oleh kecerobohan pengguna','Sifat alami manusia yang harus diakomodasi oleh desain sistem','Bug dalam kode program yang menyebabkan crash','Kesalahan yang terjadi akibat pelatihan yang tidak memadai'],
+    correct: 1,
+    feedback: 'Dix menegaskan bahwa human error adalah sifat alami manusia, bukan alasan untuk menyalahkan pengguna. Sistem harus dirancang untuk mengurangi kemungkinan dan dampak kesalahan tersebut.'
+  },
+  {
+    q: 'Apa yang dimaksud dengan "persona" dalam konteks desain HCI?',
+    opts: ['Nama panggilan yang diberikan pengguna kepada sistem','Gambaran kaya pengguna imajiner yang mewakili kelompok pengguna utama','Profil keamanan yang digunakan untuk autentikasi','Karakter animasi yang digunakan dalam tutorial sistem'],
+    correct: 1,
+    feedback: 'Persona adalah gambaran detail pengguna fiktif yang mewakili kelompok pengguna tertentu. Detail berlebih sangat disengaja hanya dengan merasakan persona sebagai orang nyata, tim bisa membayangkan respons mereka terhadap keputusan desain.'
+  },
+  {
+    q: 'Skenario dalam desain interaksi bersifat linear. Apa kelemahan utama dari sifat ini?',
+    opts: ['Sulit dipahami oleh pengguna awam','Tidak menampilkan pilihan alternatif dan jalur yang tidak disengaja','Memerlukan banyak waktu untuk dibuat','Tidak dapat digunakan dalam evaluasi desain'],
+    correct: 1,
+    feedback: 'Linearitas skenario membatasi: interaksi nyata memiliki banyak pilihan dan cabang. Skenario mudah melewatkan tindakan yang tidak disengaja pengguna. Namun kekuatannya adalah kemudahan pemahaman sebagai narasi.'
+  },
+  {
+    q: '"Local maxima" dalam konteks iterasi desain berarti...',
+    opts: ['Hasil terbaik yang bisa dicapai secara absolut','Desain yang sudah diuji di banyak lokasi berbeda','Titik di mana desain tidak bisa diperbaiki lagi dalam area lokal, namun masih jauh lebih buruk dari solusi terbaik yang mungkin','Fitur utama (main feature) dari sebuah produk'],
+    correct: 2,
+    feedback: 'Local maximum terjadi ketika iterasi tidak bisa meningkatkan desain dari titik saat ini, tapi titik itu sendiri jauh dari solusi terbaik (global maximum). Dimulai dari titik awal yang baik (lewat teori dan model) membantu menghindari jebakan ini.'
+  },
+  {
+    q: 'Empat hal yang harus diberikan oleh setiap layar/halaman kepada pengguna menurut Dix adalah...',
+    opts: ['Warna, font, ukuran, dan posisi elemen','Di mana pengguna berada, apa yang bisa dilakukan, ke mana akan pergi, dan di mana sudah pernah berada','Login, pencarian, navigasi, dan bantuan','Header, sidebar, konten, dan footer'],
+    correct: 1,
+    feedback: 'Dix menyebut empat hal untuk "local structure" navigasi: (1) tahu di mana kamu berada, (2) tahu apa yang bisa dilakukan, (3) tahu ke mana akan pergi/apa yang akan terjadi, (4) tahu di mana sudah pernah berada.'
+  },
+  {
+    q: '"Formative evaluation" dalam proses desain iteratif berarti evaluasi yang...',
+    opts: ['Dilakukan secara formal oleh tim eksternal','Dilakukan di tengah proses dengan tujuan meningkatkan desain','Dilakukan di akhir untuk memverifikasi produk sudah cukup baik','Dilakukan menggunakan form tertulis yang baku'],
+    correct: 1,
+    feedback: 'Formative evaluation dilakukan SELAMA proses desain untuk meningkatkan desain (informing the design). Berbeda dengan summative evaluation yang dilakukan di AKHIR untuk memverifikasi apakah produk cukup baik.'
+  },
+  {
+    q: 'Dalam desain navigasi, apa yang dimaksud dengan "big button trap"?',
+    opts: ['Tombol yang terlalu besar sehingga tidak estetis','Sistem touchscreen dengan tombol besar tapi label terlalu singkat sehingga pengguna sering salah memilih','Kesalahan dalam pemrograman tombol navigasi','Penggunaan tombol berbentuk bulat yang tidak standar'],
+    correct: 1,
+    feedback: 'Big button trap: sistem informasi publik memiliki tombol besar agar mudah ditekan, tapi label hanya satu-dua kata sehingga pengguna tidak tahu apa yang akan ditemukan di layar berikutnya. Solusi: tambahkan keterangan lebih detail.'
+  },
+  {
+    q: 'Dix menyarankan untuk memikirkan produk desain bukan sebagai "sistem" melainkan sebagai...',
+    opts: ['Artefak digital','Intervensi','Solusi teknis','Prototipe'],
+    correct: 1,
+    feedback: 'Dix mengusulkan konsep "designing interventions" kita tidak hanya mendesain sistem, tapi mengintervensi situasi yang ada. Produk desain adalah tindakan yang mengubah cara orang bekerja, bahkan di luar artefak itu sendiri.'
+  }
+];
+
+let quizState = { current: 0, score: 0, answered: [] };
+
+function initQuiz() {
+  if (quizState.answered.length > 0) return;
+  renderQuestion(0);
+}
+
+function renderQuestion(idx) {
+  const container = document.getElementById('quizContainer');
+  const q = quizData[idx];
+  const answered = quizState.answered[idx];
+  const letters = ['A','B','C','D'];
+  container.innerHTML = `
+    <div class="quiz-q">Soal ${idx+1}. ${q.q}</div>
+    <div class="quiz-options" id="opts-${idx}">
+      ${q.opts.map((opt,i) => `
+        <div class="quiz-option" id="opt-${idx}-${i}" onclick="answerQuiz(${idx},${i})">
+          <div class="quiz-option-letter">${letters[i]}</div>
+          <span>${opt}</span>
+        </div>
+      `).join('')}
+    </div>
+    <div class="quiz-feedback" id="feedback-${idx}"></div>
+    <div style="margin-top:16px;display:flex;justify-content:flex-end">
+      <button class="step-btn" id="nextQBtn" style="display:${answered !== undefined ? 'block' : 'none'}" onclick="nextQuestion()">Soal Berikutnya &#8594;</button>
+    </div>
+  `;
+  document.getElementById('quizCounter').textContent = `Soal ${idx+1} dari ${quizData.length}`;
+  document.getElementById('quizScore').textContent = `Skor: ${quizState.score}`;
+  if (answered !== undefined) restoreAnswer(idx, answered);
+}
+
+function answerQuiz(qIdx, optIdx) {
+  if (quizState.answered[qIdx] !== undefined) return;
+  quizState.answered[qIdx] = optIdx;
+  const q = quizData[qIdx];
+  const isCorrect = optIdx === q.correct;
+  if (isCorrect) quizState.score++;
+  
+  document.querySelectorAll(`#opts-${qIdx} .quiz-option`).forEach((el, i) => {
+    el.classList.add('answered');
+    if (i === q.correct) el.classList.add('correct');
+    else if (i === optIdx && !isCorrect) el.classList.add('wrong');
+  });
+  
+  const fb = document.getElementById('feedback-' + qIdx);
+  fb.className = 'quiz-feedback show ' + (isCorrect ? 'correct' : 'wrong');
+  fb.innerHTML = (isCorrect ? '&#9989; <strong>Benar!</strong> ' : '&#10060; <strong>Kurang tepat.</strong> ') + q.feedback;
+  
+  const nextBtn = document.getElementById('nextQBtn');
+  if (nextBtn) nextBtn.style.display = 'block';
+  document.getElementById('quizScore').textContent = `Skor: ${quizState.score}`;
+}
+
+function restoreAnswer(qIdx, answered) {
+  const q = quizData[qIdx];
+  document.querySelectorAll(`#opts-${qIdx} .quiz-option`).forEach((el, i) => {
+    el.classList.add('answered');
+    if (i === q.correct) el.classList.add('correct');
+    else if (i === answered && answered !== q.correct) el.classList.add('wrong');
+  });
+  const fb = document.getElementById('feedback-' + qIdx);
+  if (fb) {
+    fb.className = 'quiz-feedback show ' + (answered === q.correct ? 'correct' : 'wrong');
+    fb.innerHTML = (answered === q.correct ? '&#9989; <strong>Benar!</strong> ' : '&#10060; <strong>Kurang tepat.</strong> ') + q.feedback;
+  }
+}
+
+function nextQuestion() {
+  const next = quizState.current + 1;
+  if (next >= quizData.length) {
+    showQuizResult();
+    return;
+  }
+  quizState.current = next;
+  renderQuestion(next);
+}
+
+function showQuizResult() {
+  document.getElementById('quizContainer').style.display = 'none';
+  document.querySelector('.quiz-nav-row').style.display = 'none';
+  const result = document.getElementById('quizResult');
+  result.style.display = 'block';
+  const pct = Math.round((quizState.score / quizData.length) * 100);
+  let emoji = '&#128526;', title = 'Luar Biasa!', msg;
+  if (pct >= 90) { emoji = '&#129351;'; title = 'Sangat Memuaskan!'; }
+  else if (pct >= 70) { emoji = '&#127881;'; title = 'Bagus!'; }
+  else if (pct >= 50) { emoji = '&#128522;'; title = 'Cukup Baik'; }
+  else { emoji = '&#128517;'; title = 'Perlu Belajar Lebih'; }
+  msg = `Kamu menjawab <strong>${quizState.score} dari ${quizData.length}</strong> soal dengan benar (${pct}%). `;
+  if (pct < 70) msg += 'Coba ulangi kuis setelah membaca ulang materi.';
+  else msg += 'Teruskan belajar dengan materi selanjutnya!';
+  document.getElementById('resultEmoji').innerHTML = emoji;
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultMsg').innerHTML = msg;
+}
+
+function resetQuiz() {
+  quizState = { current: 0, score: 0, answered: [] };
+  document.getElementById('quizContainer').style.display = '';
+  document.querySelector('.quiz-nav-row').style.display = '';
+  document.getElementById('quizResult').style.display = 'none';
+  renderQuestion(0);
+}
+
+const glossaryTerms = [
+  { term: 'Interaction Design', def: 'Desain yang berfokus pada interaksi antara manusia dan sistem, bukan hanya artefak yang dihasilkan. Mencakup semua aspek: software, hardware, dokumentasi, dan pola penggunaan.' },
+  { term: 'Design Intervention', def: 'Cara Dix memaknai produk desain. Kita tidak hanya mendesain sistem, tapi mengintervensi situasi untuk mengubahnya menjadi lebih baik.' },
+  { term: 'Trade-off', def: 'Memilih tujuan atau batasan mana yang bisa dikompromikan agar yang lain tercapai. Kemampuan trade-off yang baik adalah inti dari keterampilan desain.' },
+  { term: 'Persona', def: 'Gambaran kaya pengguna imajiner yang mewakili kelompok pengguna utama. Dibuat berdasarkan studi pengguna nyata. Detail berlebih disengaja agar tim bisa membayangkan respons nyata.' },
+  { term: 'Stakeholders', def: 'Semua orang yang terdampak langsung atau tidak langsung oleh sistem yang dirancang. Lebih luas dari sekadar pengguna langsung.' },
+  { term: 'Scenario', def: 'Cerita desain yang kaya dan linier tentang interaksi. Digunakan untuk komunikasi, validasi model, dan mengekspresikan dinamika sistem.' },
+  { term: 'Storyboard', def: 'Sketsa atau gambar yang melengkapi skenario, serupa dengan teknik yang digunakan dalam pembuatan film untuk membayangkan alur cerita.' },
+  { term: 'Navigation Design', def: 'Perancangan struktur layar/halaman dan cara berpindah antar layar dalam sebuah sistem. Mencakup local structure (satu layar ke layar lain) dan global structure (keseluruhan sistem).' },
+  { term: 'Modes', def: 'Konteks berbeda yang mengubah interpretasi perintah atau tombol yang sama. Contoh: "C" berarti "cancel" di mode normal tapi "hapus" di mode daftar nomor.' },
+  { term: 'Affordance', def: 'Properti objek yang menyarankan bagaimana objek tersebut bisa digunakan. Gagang menyarankan ditarik; tombol menyarankan ditekan. Dalam HCI, affordance membantu pengguna tahu cara berinteraksi.' },
+  { term: 'Formative Evaluation', def: 'Evaluasi yang dilakukan DI TENGAH proses desain untuk meningkatkan desain. Berlawanan dengan summative evaluation yang dilakukan di akhir.' },
+  { term: 'Summative Evaluation', def: 'Evaluasi yang dilakukan DI AKHIR proses untuk memverifikasi apakah produk sudah cukup baik. Berlawanan dengan formative evaluation.' },
+  { term: 'Local Maximum', def: 'Titik dalam iterasi desain di mana tidak ada perbaikan inkremental yang bisa dilakukan, tapi desain secara keseluruhan masih jauh dari optimal. Dihindari dengan titik awal yang baik.' },
+  { term: 'Participatory Design', def: 'Pendekatan di mana pengguna dilibatkan secara aktif sepanjang proses desain. Menghasilkan desain yang lebih baik dan meningkatkan penerimaan pengguna.' },
+  { term: 'Cultural Probes', def: 'Paket kecil benda yang dirancang untuk memancing dan merekam komentar dari pengguna dalam lingkungan mereka sendiri, tanpa kehadiran peneliti secara langsung.' },
+  { term: 'Localization / Internationalization', def: 'Proses membuat software sesuai untuk bahasa dan budaya yang berbeda. Lebih dari sekadar menerjemahkan kata mencakup alignment, ikon, dan konvensi budaya.' },
+  { term: 'Breadcrumbs', def: 'Jejak navigasi yang ditampilkan di bagian atas halaman, menunjukkan jalur dari halaman utama ke halaman saat ini. Membantu pengguna tahu posisi mereka dalam hierarki.' }
+];
+
+function initGlossary() {
+  const grid = document.getElementById('glossaryGrid');
+  if (grid.children.length > 0) return;
+  grid.innerHTML = glossaryTerms.map((t, i) => `
+    <div class="glossary-item" onclick="toggleGlossary(${i})" id="gi-${i}">
+      <div class="glossary-term">${t.term}</div>
+      <div class="glossary-def">${t.def}</div>
+    </div>
+  `).join('');
+}
+
+function toggleGlossary(i) {
+  const item = document.getElementById('gi-' + i);
+  item.classList.toggle('open');
+}
+
+// Video simulation (unchanged)
+let videoPlaying = false;
+let videoTimer = null;
+let videoProgress = 0;
+const videoDuration = 20;
+
+function playVideoMain() {
+  const scene0 = document.getElementById('vScene0');
+  const scene1 = document.getElementById('vScene1');
+  const playBtn = document.getElementById('vPlayBtn');
+  const seekFill = document.getElementById('vSeekFill');
+  const timeDisp = document.getElementById('vTimeDisp');
+  
+  if (!videoPlaying) {
+    scene0.classList.add('hidden');
+    scene1.classList.remove('hidden');
+    playBtn.innerHTML = '&#9646;&#9646;';
+    videoPlaying = true;
+    videoTimer = setInterval(() => {
+      videoProgress = Math.min(videoProgress + 1, videoDuration);
+      const pct = (videoProgress / videoDuration) * 100;
+      seekFill.style.width = pct + '%';
+      timeDisp.textContent = '0:' + String(videoProgress).padStart(2,'0');
+      if (videoProgress >= videoDuration) {
+        clearInterval(videoTimer);
+        videoPlaying = false;
+        playBtn.innerHTML = '&#9654;';
+        setTimeout(() => {
+          scene0.classList.remove('hidden');
+          scene1.classList.add('hidden');
+          videoProgress = 0;
+          seekFill.style.width = '0%';
+          timeDisp.textContent = '0:00';
+        }, 2000);
+      }
+    }, 1000);
+  } else {
+    clearInterval(videoTimer);
+    videoPlaying = false;
+    playBtn.innerHTML = '&#9654;';
+  }
+}
+
+// Initialization
+document.addEventListener('DOMContentLoaded', () => {
+  // Set initial audio source
+  audio.src = CUSTOM_AUDIO_FILE;
+  audio.preload = 'auto';
+  
+  // Update track title initially
+  trackTitle.textContent = 'Chapter 5: Interaction Design Basics (Audio Custom)';
+  trackSub.textContent = 'Klik play untuk memulai narasi';
+  
+  // Add an error handler for file not found
+  audio.addEventListener('error', (e) => {
+    console.error('Audio error:', e);
+    trackSub.textContent = 'Error: File audio tidak ditemukan. Periksa nama file dan pastikan file tersedia.';
+    playPauseBtn.disabled = true;
+  });
+});
+</script>
+</body>
+</html>
